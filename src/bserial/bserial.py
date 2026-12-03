@@ -4,6 +4,7 @@ import re
 from bserial.version import get_version  # Importing version from version.py
 try:
     from serial import Serial, SerialException
+    from serial.tools import list_ports
 except ImportError:
     print("Error: pyserial is not installed. Please install it with 'pip install pyserial'.")
     sys.exit(1)
@@ -12,7 +13,6 @@ except ImportError:
 try:
     import tkinter as tk
     from tkinter import ttk, filedialog
-    import glob
 except ImportError:
     print("Error: Tkinter is not available in this environment. Please ensure it is installed.")
     sys.exit(1)
@@ -136,11 +136,9 @@ class SerialTerminalApp:
     def update_ports(self):
         """Update the list of available serial ports."""
         try:
-            if sys.platform.startswith('win'):
-                available_ports = [f'COM{i + 1}' for i in range(256)]
-            else:
-                available_ports = glob.glob('/dev/tty.[A-Za-z]*')
-            
+            available_ports = [port.device for port in list_ports.comports()]
+            available_ports.sort()
+
             self.port_combobox['values'] = available_ports
             if available_ports:
                 self.port_combobox.current(0)
